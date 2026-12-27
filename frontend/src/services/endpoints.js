@@ -1,0 +1,138 @@
+import api from './api.js';
+
+const g = (url, params) => api.get(url, { params });
+const p = (url, data) => api.post(url, data);
+const u = (url, data) => api.put(url, data);
+const patch = (url, data) => api.patch(url, data);
+const del = (url) => api.delete(url);
+
+export const endpoints = {
+  auth: {
+    register: (d) => p('/auth/register', d),
+    login: (d) => p('/auth/login', d),
+    adminLogin: (d) => p('/auth/admin-login', d),
+    me: () => g('/auth/me'),
+    updateProfile: (d) => u('/auth/profile', d),
+    addresses: () => g('/auth/addresses'),
+    createAddress: (d) => p('/auth/addresses', d),
+    updateAddress: (id, d) => u(`/auth/addresses/${id}`, d),
+    deleteAddress: (id) => del(`/auth/addresses/${id}`),
+    changePassword: (d) => u('/auth/change-password', d),
+    forgotPassword: (d) => p('/auth/forgot-password', d),
+    resetPassword: (d) => p('/auth/reset-password', d),
+    logout: () => p('/auth/logout'),
+  },
+  catalog: {
+    home: () => g('/products/home'),
+    list: (params) => g('/products', params),
+    facets: () => g('/products/facets'),
+    autocomplete: (q) => g('/products/autocomplete', { q }),
+    get: (id) => g(`/products/${id}`),
+    fbt: (id) => g(`/products/${id}/fbt`),
+    adminList: (params) => g('/products/admin', params),
+    create: (d) => p('/products/admin', d),
+    update: (id, d) => u(`/products/admin/${id}`, d),
+    remove: (id) => del(`/products/admin/${id}`),
+    uploadImages: (files) => {
+      const fd = new FormData();
+      files.forEach((f) => fd.append('images', f));
+      return api.post('/products/admin/upload-images', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+    },
+    categories: () => g('/categories'),
+    createCategory: (d) => p('/categories', d),
+    updateCategory: (id, d) => u(`/categories/${id}`, d),
+    deleteCategory: (id) => del(`/categories/${id}`),
+    brands: () => g('/brands'),
+    createBrand: (d) => p('/brands', d),
+    updateBrand: (id, d) => u(`/brands/${id}`, d),
+    deleteBrand: (id) => del(`/brands/${id}`),
+  },
+  cart: {
+    get: () => g('/cart'),
+    add: (d) => p('/cart/items', d),
+    update: (id, quantity) => u(`/cart/items/${id}`, { quantity }),
+    remove: (id) => del(`/cart/items/${id}`),
+    clear: () => del('/cart'),
+    applyCoupon: (code) => p('/cart/coupon', { code }),
+    removeCoupon: () => del('/cart/coupon'),
+  },
+  wishlist: {
+    get: () => g('/wishlist'),
+    toggle: (productId) => p('/wishlist/toggle', { productId }),
+    remove: (productId) => del(`/wishlist/${productId}`),
+  },
+  orders: {
+    checkout: (d) => p('/orders/checkout', d),
+    mine: (params) => g('/orders/mine', params),
+    get: (id) => g(`/orders/${id}`),
+    track: (orderNumber) => g(`/orders/track/${orderNumber}`),
+    invoice: (id) => g(`/orders/${id}/invoice`),
+    paymentConfig: () => g('/orders/payment-config'),
+    adminList: (params) => g('/orders/admin', params),
+    adminGet: (id) => g(`/orders/admin/${id}`),
+    updateStatus: (id, d) => patch(`/orders/admin/${id}/status`, d),
+    refund: (id, reason) => p(`/orders/admin/${id}/refund`, { reason }),
+  },
+  reviews: {
+    product: (productId) => g(`/reviews/product/${productId}`),
+    mine: () => g('/reviews/mine'),
+    create: (d) => p('/reviews', d),
+    removeMine: (id) => del(`/reviews/mine/${id}`),
+    adminList: (params) => g('/reviews/admin', params),
+    moderate: (id, d) => patch(`/reviews/admin/${id}`, d),
+    remove: (id) => del(`/reviews/admin/${id}`),
+  },
+  recommendations: {
+    personalized: (params = {}) => g('/recommendations/personalized', params),
+    popular: (limit = 8) => g('/recommendations/popular', { limit }),
+    trending: (limit = 8) => g('/recommendations/trending', { limit }),
+    coldStart: (limit = 8) => g('/recommendations/cold-start', { limit }),
+    similar: (id, limit = 6) => g(`/products/${id}/similar`, { limit }),
+    history: () => g('/recommendations/history'),
+    event: (d) => p('/recommendations/events', d),
+    analytics: () => g('/recommendations/admin/analytics'),
+    evaluation: () => g('/recommendations/admin/evaluation'),
+    train: (config) => p('/recommendations/admin/train', { config }),
+    config: (d) => u('/recommendations/admin/config', d),
+  },
+  interactions: {
+    track: (d) => p('/interactions/track', d),
+    recentlyViewed: () => g('/interactions/recently-viewed'),
+    mine: (params) => g('/interactions/mine', params),
+    stats: () => g('/interactions/stats'),
+  },
+  notifications: {
+    list: () => g('/'),
+    markRead: (id) => patch(`/${id}/read`),
+    markAllRead: () => p('/read-all'),
+    remove: (id) => del(`/${id}`),
+    preferences: (d) => u('/preferences', d),
+  },
+  marketing: {
+    newsletter: (email) => p('/marketing/newsletter', { email }),
+    validateCoupon: (code, subtotal) => p('/marketing/coupons/validate', { code, subtotal }),
+    coupons: () => g('/marketing/coupons'),
+    createCoupon: (d) => p('/marketing/coupons', d),
+    updateCoupon: (id, d) => u(`/marketing/coupons/${id}`, d),
+    deleteCoupon: (id) => del(`/marketing/coupons/${id}`),
+    banners: () => g('/marketing/banners'),
+    createBanner: (d) => p('/marketing/banners', d),
+    updateBanner: (id, d) => u(`/marketing/banners/${id}`, d),
+    deleteBanner: (id) => del(`/marketing/banners/${id}`),
+    subscribers: () => g('/marketing/newsletter'),
+    deleteSubscriber: (id) => del(`/marketing/newsletter/${id}`),
+    stats: () => g('/marketing/stats'),
+  },
+  admin: {
+    dashboard: () => g('/admin/dashboard'),
+    customers: (params) => g('/admin/customers', params),
+    customer: (id) => g(`/admin/customers/${id}`),
+    setCustomerStatus: (id, isActive) => patch(`/admin/customers/${id}/status`, { isActive }),
+    settings: () => g('/admin/settings'),
+    updateSettings: (group, value) => u('/admin/settings', { group, value }),
+    profile: () => g('/admin/profile'),
+  },
+  settings: {
+    public: () => g('/settings/public'),
+  },
+};

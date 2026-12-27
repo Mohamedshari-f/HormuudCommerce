@@ -1,0 +1,17 @@
+[project]
+name = "aurora-commerce-ml-service"
+version = "1.0.0"
+description = "Hybrid machine learning recommendation engine"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.30.0",
+  "scikit-learn>=1.5.0",
+  "pandas>=2.2.0",
+  "numpy>=1.26.0",
+  "pymongo>=4.8.0",
+  "python-dotenv>=1.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,79 @@
+{
+  "experiment_id": "exp-20261227110146",
+  "trained_at": "2026-12-27T11:01:46.119231+00:00",
+  "dataset": {
+    "source": "uploaded-snapshot",
+    "demo_data": true,
+    "products": 42,
+    "users": 74,
+    "interactions_total": 750,
+    "interactions_train": 608,
+    "interactions_test": 142,
+    "explicit_ratings": 79
+  },
+  "protocol": {
+    "split": "chronological per-user 80/20 (earliest 80% train, latest 20% held-out test)",
+    "train_ratio": 0.8,
+    "k": 10,
+    "relevance_definition": "held-out positive interaction (purchase, add_to_cart, wishlist or rating >= 4)",
+    "graded_relevance": "log-scaled interaction confidence weight mapped to [1, 5] for NDCG"
+  },
+  "algorithms": {
+    "content_based": {
+      "vectorizer": "TfidfVectorizer(1,2 grams, sublinear_tf, english stopwords)",
+      "similarity": "cosine",
+      "user_profile": "weight-normalized TF-IDF centroid"
+    },
+    "collaborative_filtering": {
+      "method": "user-kNN + item-kNN + TruncatedSVD latent factors",
+      "neighbors": 20,
+      "svd_components": 20,
+      "similarity": "cosine on implicit confidence matrix"
+    },
+    "hybrid": {
+      "fusion": "weighted linear score fusion with sparsity-adaptive content weight",
+      "content_weight": 0.4,
+      "collaborative_weight": 0.6,
+      "cold_start": "popularity + 30-day trend + rating + category diversity"
+    }
+  },
+  "comparison": {
+    "Content-Based Filtering": {
+      "precision@k": 0.1444444444444445,
+      "recall@k": 0.4703703703703704,
+      "f1@k": 0.21908831908831908,
+      "map@k": 0.23695473251028806,
+      "ndcg@k": 0.33711407300121365,
+      "coverage": 0.9761904761904762,
+      "diversity": 0.962368738959927,
+      "evaluated_users": 9
+    },
+    "Collaborative Filtering": {
+      "precision@k": 0.1444444444444445,
+      "recall@k": 0.4703703703703704,
+      "f1@k": 0.21908831908831908,
+      "map@k": 0.15062316284538504,
+      "ndcg@k": 0.24683797149850875,
+      "coverage": 0.9523809523809523,
+      "diversity": 0.9645463448923343,
+      "evaluated_users": 9
+    },
+    "Hybrid Recommendation": {
+      "precision@k": 0.1444444444444445,
+      "recall@k": 0.4703703703703704,
+      "f1@k": 0.21908831908831908,
+      "map@k": 0.2154379776601999,
+      "ndcg@k": 0.2986613327842124,
+      "coverage": 0.9761904761904762,
+      "diversity": 0.9632587650676094,
+      "evaluated_users": 9
+    }
+  },
+  "rating_prediction": {
+    "metric": "RMSE",
+    "model": "regularized biased baseline + TruncatedSVD on rating residuals (lambda=5)",
+    "value": 0.38784675786877126,
+    "note": "null when fewer than 10 training ratings exist"
+  },
+  "best_model": "Content-Based Filtering"
+}
